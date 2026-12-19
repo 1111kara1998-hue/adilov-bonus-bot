@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Заявки на запись</h1><p class="sub">Пациенты оставили их в боте — перезвоните и подтвердите время.</p></div></div>
+<div class="card">{% if appts %}<table><tr><th>Пациент</th><th>Услуга</th><th>Когда удобно</th><th>Получена</th><th class="num">Статус</th></tr>
+{% for a in appts %}<tr {% if a.status!='new' %}style="opacity:.55"{% endif %}>
+<td><a class="person" href="/patients/{{ a.patient.id }}"><span class="avatar">{{ a.patient|initials }}</span><span><b>{{ a.patient.full_name }}{% if a.patient.level=='gold' %} <span class="badge gold">приоритет</span>{% endif %}</b><small>{{ a.patient.phone }}</small></span></a></td>
+<td><span class="chip mint">{{ a.service }}</span></td><td>{{ a.preferred_time }}</td><td class="small muted">{{ a.created_at|dt }}</td>
+<td class="num">{% if a.status=='new' %}<form method="post" action="/appointments/{{ a.id }}/done"><button class="small secondary">{{ icon('check',16) }} Обработана</button></form>{% else %}<span class="chip plus">{{ icon('check',14) }} обработана</span>{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty"><span class="badge-ic">{{ icon('calendar', 26) }}</span>Заявок пока нет.</div>{% endif %}</div>
+{% endblock %}

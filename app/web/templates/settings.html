@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Настройки программы</h1><p class="sub">Изменения действуют для новых операций и записываются в журнал.</p></div></div>
+{% set groups = [
+ ('wallet','Начисление и оплата',['spend_limit_percent','earn_on_bonus_part','admin_manual_limit','welcome_bonus','welcome_bonus_ttl_days']),
+ ('clock','Срок действия',['bonus_ttl_days','expiry_warning_days','inactive_days']),
+ ('users','Приведи друга',['referral_bonus_inviter','referral_bonus_invited','referral_min_check','referral_code_days']),
+ ('star','Уровни',['level_silver_from','level_gold_from','level_silver_multiplier_pct','level_gold_multiplier_pct']),
+ ('gift','День рождения',['birthday_bonus_bronze','birthday_bonus_silver','birthday_bonus_gold','birthday_bonus_ttl_days'])] %}
+<form method="post"><div class="grid">
+{% for ic, title, keys in groups %}<div class="card"><h2><span class="badge-ic">{{ icon(ic,18) }}</span>{{ title }}</h2>
+{% for key in keys %}<label>{{ labels[key] }}</label><input name="{{ key }}" type="number" min="0" value="{{ cfg[key] }}">{% endfor %}</div>{% endfor %}
+</div><p><button>{{ icon('check',18) }} Сохранить настройки</button></p></form>
+{% endblock %}

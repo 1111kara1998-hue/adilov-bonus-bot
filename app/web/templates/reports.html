@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Отчёты</h1><p class="sub">{{ frm|d }} — {{ to|d }}</p></div>
+<form class="row" method="get" style="max-width:520px"><div><input type="date" name="frm" value="{{ frm.isoformat() }}"></div><div><input type="date" name="to" value="{{ to.isoformat() }}"></div><div style="flex:0"><button>Показать</button></div></form></div>
+<div class="stats">
+<div class="stat"><span class="badge-ic">{{ icon('sparkle',22) }}</span><div><b>{{ r.registered|num }}</b><span>новых участников</span></div></div>
+<div class="stat"><span class="badge-ic amber">{{ icon('tooth',22) }}</span><div><b>{{ r.visits|num }}</b><span>визитов отмечено</span></div></div>
+<div class="stat"><span class="badge-ic green">{{ icon('wallet',22) }}</span><div><b>{{ r.revenue|num }} ₸</b><span>сумма чеков</span></div></div>
+<div class="stat"><span class="badge-ic coral">{{ icon('users',22) }}</span><div><b>{{ r.friends_came|num }} <small class="muted" style="font-size:14px">из {{ r.friends_new|num }}</small></b><span>друзей дошли до лечения</span></div></div>
+</div>
+<div class="grid">
+<div class="card"><h2><span class="badge-ic">{{ icon('chart',18) }}</span>Движение бонусов</h2>
+{% set mx = [r.accrued, r.spent, r.expired, 1]|max %}
+{% for title, val, color in [('Начислено', r.accrued, 'var(--teal)'), ('Списано = скидка ₸', r.spent, 'var(--coral)'), ('Сгорело', r.expired, 'var(--muted)')] %}
+<div class="src-row" style="grid-template-columns:160px 1fr 90px"><span class="small">{{ title }}</span><span class="track"><i style="width:{{ (val * 100 / mx)|round(1) }}%;background:{{ color }}"></i></span><b class="num tnum">{{ val|num }}</b></div>{% endfor %}
+<div class="fact" style="margin-top:16px"><span>Сейчас на балансах (обязательства клиники)</span><b style="font-size:22px">{{ r.liability|num }} ₸</b></div>
+<div class="fact" style="margin-top:10px"><span>Чеки приглашённых друзей за период</span><b style="font-size:22px">{{ r.friends_revenue|num }} ₸</b></div>
+</div>
+<div class="card"><h2><span class="badge-ic amber">{{ icon('star',18) }}</span>Уровни участников</h2>
+{% set tot = [r.total_patients, 1]|max %}{% set b = r.levels.get('bronze',0) %}{% set s = r.levels.get('silver',0) %}{% set g = r.levels.get('gold',0) %}
+<div class="stat" style="box-shadow:none;border:0;padding:0"><div><b>{{ r.total_patients|num }}</b><span>участников всего</span></div></div>
+<div class="level-bar"><i style="width:{{ b*100/tot }}%;background:linear-gradient(90deg,var(--bronze-a),var(--bronze-b))"></i><i style="width:{{ s*100/tot }}%;background:linear-gradient(90deg,var(--silver-a),var(--silver-b))"></i><i style="width:{{ g*100/tot }}%;background:linear-gradient(90deg,var(--gold-a),var(--gold-b))"></i></div>
+<div class="legend"><span class="badge bronze">Bronze {{ b }}</span><span class="badge silver">Silver {{ s }}</span><span class="badge gold">Gold {{ g }}</span></div>
+<h2 style="margin-top:26px"><span class="badge-ic">{{ icon('link',18) }}</span>Откуда узнали</h2>
+{% set smax = [sources[0][1] if sources else 1, 1]|max %}
+{% for src, n in sources %}<div class="src-row"><span class="small">{{ src or '—' }}</span><span class="track"><i style="width:{{ n*100/smax }}%"></i></span><b class="num">{{ n }}</b></div>
+{% else %}<p class="muted small">Нет регистраций за период.</p>{% endfor %}
+</div>
+</div>
+<div class="card"><h2><span class="badge-ic green">{{ icon('download',18) }}</span>Выгрузка в Excel</h2>
+<a class="btn secondary" href="/export/patients.csv">{{ icon('download',18) }} Пациенты</a> <a class="btn secondary" href="/export/operations.csv">{{ icon('download',18) }} Все операции</a></div>
+{% endblock %}

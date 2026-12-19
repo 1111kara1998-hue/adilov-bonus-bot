@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Акции месяца</h1><p class="sub">Показываются пациентам в боте по кнопке «🔥 Акции месяца».</p></div></div>
+<div class="grid">
+<div class="card"><h2><span class="badge-ic amber">{{ icon('fire',18) }}</span>Новая акция</h2><form method="post">
+<label>Заголовок</label><input name="title" required maxlength="120" placeholder="Профчистка −20% в декабре"><label>Текст</label><textarea name="text" placeholder="Условия акции"></textarea>
+<label>Действует до</label><input type="date" name="valid_until"><p style="margin-top:18px"><button>{{ icon('send',18) }} Опубликовать в боте</button></p></form></div>
+<div>{% for pr in promos %}<div class="promo {{ '' if pr.active else 'off' }}"><span class="badge-ic amber">{{ icon('fire',18) }}</span><div style="flex:1"><b>{{ pr.title }}</b><div class="small muted">{{ pr.text }}</div>
+<div class="small" style="margin-top:6px">{% if pr.valid_until %}до {{ pr.valid_until|d }}{% else %}бессрочно{% endif %} · {{ 'показывается' if pr.active else 'скрыта' }}</div></div>
+<form method="post" action="/promotions/{{ pr.id }}/toggle"><button class="small secondary">{{ 'Скрыть' if pr.active else 'Показать' }}</button></form></div>
+{% else %}<div class="card"><div class="empty"><span class="badge-ic amber">{{ icon('fire', 26) }}</span>Акций пока нет.</div></div>{% endfor %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Прайс бонусов</h1><p class="sub">Фиксированные бонусы за единицу услуги — не процент от чека. На Silver и Gold умножаются на множитель уровня.</p></div></div>
+<form method="post" class="card"><table><tr><th>Услуга</th><th style="width:150px">Бонусов</th><th style="width:110px">Порядок</th><th style="width:100px">Активна</th></tr>
+{% for s in services %}<tr {% if not s.active %}style="opacity:.55"{% endif %}><td><input name="name_{{ s.id }}" value="{{ s.name }}"></td><td><input name="bonus_{{ s.id }}" type="number" min="0" value="{{ s.bonus }}"></td>
+<td><input name="sort_{{ s.id }}" type="number" value="{{ s.sort }}"></td><td><input type="checkbox" name="active_{{ s.id }}" value="1" {% if s.active %}checked{% endif %}></td></tr>{% endfor %}
+<tr><td><input name="new_name" placeholder="+ Новая услуга"></td><td><input name="new_bonus" type="number" min="0" placeholder="0"></td><td></td><td></td></tr></table>
+<p style="margin-top:18px"><button>{{ icon('check',18) }} Сохранить прайс</button></p></form>
+{% endblock %}

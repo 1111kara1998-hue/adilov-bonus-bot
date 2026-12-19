@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block head %}{% if req and req.status == 'pending' %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block content %}
+<div class="card wait">
+{% if not req %}<p>Запрос не найден.</p>{% else %}
+ {% if req.status == 'pending' %}
+  <div class="pulse">{{ icon('send', 40) }}</div><h1>Ждём подтверждения</h1><p class="muted">{{ p.first_name }} получил запрос в Telegram и должен нажать «Да, списать».<br>Страница обновится сама.</p>
+ {% elif req.status == 'confirmed' %}
+  <div class="pulse ok">{{ icon('check', 46) }}</div><h1>Бонусы списаны</h1><p class="muted">Остаток у пациента: <b>{{ bal|num }}</b> бонусов</p>
+ {% elif req.status == 'declined' %}
+  <div class="pulse bad">{{ icon('x', 44) }}</div><h1>Пациент отказался</h1><p class="muted">Списание не выполнено — оплата полностью деньгами.</p>
+ {% elif req.status == 'expired' %}
+  <div class="pulse bad">{{ icon('clock', 44) }}</div><h1>Время вышло</h1><p class="muted">Запрос действовал 10 минут. Отправьте его заново.</p>
+ {% else %}
+  <div class="pulse bad">{{ icon('x', 44) }}</div><h1>Не выполнено</h1><p class="muted">Статус: {{ req.status }}</p>
+ {% endif %}
+ <div class="receipt">
+  <div><span>Пациент</span><span>{{ p.full_name }}</span></div>
+  <div><span>Сумма чека</span><span>{{ req.check_amount|num }} ₸</span></div>
+  <div><span>Бонусами</span><span class="minus">−{{ req.amount|num }}</span></div>
+  <div><span>К оплате деньгами</span><span>{{ (req.check_amount - (req.amount if req.status == 'confirmed' else 0))|num }} ₸</span></div>
+ </div>
+ {% if req.status == 'confirmed' %}<p class="small muted">При сохранении визита укажите «из них бонусами: {{ req.amount }}».</p>{% endif %}
+ <a class="btn secondary" href="/patients/{{ p.id }}">{{ icon('arrow-left', 18) }} В карточку пациента</a>
+{% endif %}
+</div>
+{% endblock %}

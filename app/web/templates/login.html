@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block bare %}
+<div class="login-wrap">
+  <div class="login-art">
+    <a class="logo" href="/"><span class="logo-mark">{{ icon('tooth', 24) }}</span><span><b>{{ clinic }}</b><span>Bonus · loyalty</span></span></a>
+    <div>
+      <div class="float-cards">
+        <div class="fc c1"><small>Bronze</small><b>3 500</b><span>бонусов</span></div>
+        <div class="fc c2"><small>Silver</small><b>18 200</b><span>бонусов</span></div>
+        <div class="fc c3"><small>Gold</small><b>64 900</b><span>бонусов</span></div>
+      </div>
+      <h2>Улыбка, которая возвращается.</h2>
+      <p>Бонусы за лечение, друзья вместо рекламы и уровни, которыми пациенты гордятся.</p>
+    </div>
+    <p class="small">© {{ clinic }}</p>
+  </div>
+  <div class="login-form">
+    <div class="card">
+      <h1>С возвращением 👋</h1>
+      <p class="sub">Войдите в панель программы лояльности</p>
+      {% for kind, text in messages %}<div class="flash {{ kind }}">{{ icon('x', 18) }}{{ text }}</div>{% endfor %}
+      <form method="post" action="/login">
+        <label>Логин</label><input name="login" autofocus autocomplete="username" required>
+        <label>Пароль</label><input name="password" type="password" autocomplete="current-password" required>
+        <p style="margin-top:22px"><button class="block">Войти {{ icon('arrow-right', 18) }}</button></p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

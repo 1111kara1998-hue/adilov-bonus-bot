@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Сотрудники</h1><p class="sub">Доступ к панели и журнал всех действий.</p></div></div>
+<div class="grid">
+<div class="card"><h2><span class="badge-ic">{{ icon('shield',18) }}</span>Команда</h2><table>
+{% for st in people %}<tr {% if not st.active %}style="opacity:.5"{% endif %}><td><div class="person"><span class="avatar">{{ st.name[:1] }}</span><span><b>{{ st.name }}</b><small>{{ st.login }} · {{ 'владелец' if st.role=='owner' else 'администратор' }}</small></span></div></td>
+<td class="num">{% if st.id != staff.id %}<form method="post" action="/staff/{{ st.id }}/toggle" style="display:inline"><button class="small secondary">{{ 'Заблокировать' if st.active else 'Разблокировать' }}</button></form>{% endif %}
+<details style="text-align:left"><summary class="small">пароль</summary><form method="post" action="/staff/{{ st.id }}/password"><input name="password" type="password" minlength="8" required placeholder="новый пароль"><button class="small" style="margin-top:6px">Сохранить</button></form></details></td></tr>{% endfor %}</table></div>
+<div class="card"><h2><span class="badge-ic green">{{ icon('plus',18) }}</span>Добавить сотрудника</h2><form method="post">
+<label>Имя</label><input name="name" required><label>Логин</label><input name="login" required><label>Пароль (мин. 8 символов)</label><input name="password" type="password" minlength="8" required>
+<label>Роль</label><select name="role"><option value="admin">Администратор ресепшена</option><option value="owner">Владелец</option></select><p style="margin-top:18px"><button>{{ icon('plus',18) }} Добавить</button></p></form></div>
+</div>
+<div class="card"><h2><span class="badge-ic amber">{{ icon('list',18) }}</span>Журнал действий</h2><table>{% for a in log %}<tr><td class="small muted" style="width:150px">{{ a.created_at|dt }}</td><td style="width:160px">{{ names.get(a.staff_id, 'система') }}</td><td><span class="chip">{{ a.action }}</span></td><td class="small">{{ a.details }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

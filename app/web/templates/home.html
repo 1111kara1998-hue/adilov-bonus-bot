@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero">
+  <h1>Добрый день, {{ staff.name.split()[0] }}!</h1>
+  <p>Попросите пациента открыть «Мой QR-код» в боте и отсканируйте его — карточка откроется сама.</p>
+  {% set q = '' %}{% include "_search.html" %}
+  <div class="hero-hint"><span>{{ icon('qr', 16) }} USB-сканер вводит код сам</span><span>{{ icon('clock', 16) }} QR действует 10 минут</span><span>{{ icon('wallet', 16) }} бонусами — до 20% чека</span></div>
+  <div class="hero-art">{{ icon('qr', 78) }}</div>
+</section>
+<div class="stats">
+  <div class="stat"><span class="badge-ic">{{ icon('users', 22) }}</span><div><b>{{ stats.patients|num }}</b><span>участников в боте</span></div></div>
+  <div class="stat"><span class="badge-ic green">{{ icon('sparkle', 22) }}</span><div><b>{{ stats.today_reg|num }}</b><span>новых регистраций сегодня</span></div></div>
+  <div class="stat"><span class="badge-ic amber">{{ icon('tooth', 22) }}</span><div><b>{{ stats.today_visits|num }}</b><span>визитов отмечено сегодня</span></div></div>
+  <div class="stat"><span class="badge-ic coral">{{ icon('calendar', 22) }}</span><div><b>{{ appts|length }}</b><span>заявок ждут звонка</span></div></div>
+</div>
+<div class="card">
+  <h2><span class="badge-ic">{{ icon('calendar', 18) }}</span>Новые заявки на запись</h2>
+  {% if appts %}<table><tr><th>Пациент</th><th>Услуга</th><th>Когда удобно</th><th>Получена</th><th></th></tr>
+  {% for a in appts %}<tr>
+    <td><a class="person" href="/patients/{{ a.patient.id }}"><span class="avatar">{{ a.patient|initials }}</span><span><b>{{ a.patient.full_name }}{% if a.patient.level=='gold' %} <span class="badge gold">приоритет</span>{% endif %}</b><small>{{ a.patient.phone }}</small></span></a></td>
+    <td><span class="chip mint">{{ a.service }}</span></td><td>{{ a.preferred_time }}</td><td class="small muted">{{ a.created_at|dt }}</td>
+    <td class="num"><form method="post" action="/appointments/{{ a.id }}/done"><button class="small secondary">{{ icon('check', 16) }} Обработана</button></form></td></tr>{% endfor %}
+  </table>{% else %}<div class="empty"><span class="badge-ic">{{ icon('check', 26) }}</span>Все заявки обработаны</div>{% endif %}
+</div>
+{% endblock %}

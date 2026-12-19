@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Рассылка</h1><p class="sub">Сообщение в бот выбранной группе пациентов. Только тем, кто не отказался от рекламы.</p></div></div>
+<form method="post" onsubmit="return confirm('Отправить сообщение выбранным пациентам?')"><div class="grid">
+<div class="card"><h2><span class="badge-ic">{{ icon('users',18) }}</span>Кому</h2>
+{% for k, v in segments.items() %}<label class="perk" style="cursor:pointer;margin:8px 0;font-weight:500;font-size:14px"><input type="radio" name="segment" value="{{ k }}" {% if loop.first %}checked{% endif %} style="width:18px">
+<span style="flex:1">{{ v }}</span><span class="chip mint">{{ counts[k] }} чел.</span></label>{% endfor %}</div>
+<div class="card"><h2><span class="badge-ic amber">{{ icon('megaphone',18) }}</span>Сообщение</h2>
+<textarea name="text" required style="min-height:220px" placeholder="Например: Алмас, в декабре профчистка со скидкой 20%! Запишитесь в боте 🦷"></textarea>
+<p class="small muted">Можно использовать &lt;b&gt;жирный&lt;/b&gt;. Скорость — около 25 сообщений в секунду.</p>
+<button class="block">{{ icon('send',18) }} Отправить</button></div>
+</div></form>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Операции</h1><p class="sub">{{ day|d }}{% if staff.role != 'owner' %} · только ваши{% endif %}</p></div>
+<form class="row" method="get" style="max-width:340px"><div><input type="date" name="day" value="{{ day.isoformat() }}"></div><div style="flex:0"><button>Показать</button></div></form></div>
+<div class="card">{% if rows %}<table><tr><th>Время</th><th>Пациент</th><th>Операция</th><th class="num">Бонусы</th><th class="num">Чек</th><th>Сотрудник</th></tr>
+{% for t, p in rows %}<tr {% if t.cancelled %}style="opacity:.45"{% endif %}><td class="muted tnum">{{ t.created_at.strftime('%H:%M') }}</td>
+<td><a class="person" href="/patients/{{ p.id }}"><span class="avatar">{{ p|initials }}</span><span><b>{{ p.full_name }}</b><small>{{ p.phone }}</small></span></a></td>
+<td><b style="font-weight:600">{{ KIND_TITLES.get(t.kind,t.kind) }}</b><br><small class="muted">{{ t.comment }}</small></td>
+<td class="num"><span class="chip {{ 'plus' if t.amount>0 else 'minus' }}">{{ '+' if t.amount>0 else '−' }}{{ (t.amount if t.amount>0 else -t.amount)|num }}</span></td>
+<td class="num muted">{{ (t.check_amount|num ~ ' ₸') if t.check_amount else '' }}</td><td class="small">{{ staff_names.get(t.staff_id,'') }}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty"><span class="badge-ic">{{ icon('list', 26) }}</span>В этот день операций не было.</div>{% endif %}</div>
+{% endblock %}

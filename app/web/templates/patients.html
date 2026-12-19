@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Пациенты</h1><p class="sub">{% if q %}Результаты поиска «{{ q }}»{% else %}Последние регистрации в боте{% endif %}</p></div></div>
+<div class="card">
+{% if found %}<table><tr><th>Пациент</th><th>Уровень</th><th class="num">Баланс</th><th>Последний визит</th><th></th></tr>
+{% for p in found %}<tr>
+  <td><a class="person" href="/patients/{{ p.id }}"><span class="avatar">{{ p|initials }}</span><span><b>{{ p.full_name }}</b><small>{{ p.phone }}{% if not p.telegram_id %} · нет в боте{% endif %}</small></span></a></td>
+  <td><span class="badge {{ p.level }}">{{ LEVEL_NAMES[p.level] }}</span></td>
+  <td class="num"><b>{{ balances[p.id]|num }}</b></td><td class="muted">{{ p.last_visit_at|d }}</td>
+  <td class="num"><a class="btn small secondary" href="/patients/{{ p.id }}">Открыть</a></td></tr>{% endfor %}</table>
+{% else %}<div class="empty"><span class="badge-ic">{{ icon('search', 26) }}</span>Никого не нашли. Проверьте номер или попросите пациента обновить QR.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><h1>Импорт базы пациентов</h1><p class="sub">Пациенты из базы привязываются по телефону при регистрации и не могут стать «приглашённым другом».</p></div></div>
+<div class="grid">
+<div class="card"><h2><span class="badge-ic">{{ icon('upload',18) }}</span>Загрузить CSV</h2>
+<form method="post" enctype="multipart/form-data"><input type="file" name="file" accept=".csv,text/csv" required><p style="margin-top:16px"><button>{{ icon('upload',18) }} Загрузить</button></p></form></div>
+<div class="card"><h2><span class="badge-ic amber">{{ icon('list',18) }}</span>Формат файла</h2>
+<p class="small">Excel → «Сохранить как» → CSV. Колонки:</p><p><code>phone;first_name;last_name;birth_date;last_visit;crm_id</code></p>
+<p class="small muted">Или по-русски: телефон; имя; фамилия; дата рождения; последний визит. Даты — ДД.ММ.ГГГГ. Обязателен только телефон.</p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% from "_icons.html" import icon %}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ clinic }} Bonus{% endblock %}</title>
+<link rel="preload" href="/static/fonts/Inter-SemiBold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+{% block head %}{% endblock %}</head>
+<body>
+{% if staff %}
+{% macro nav(url, ic, title, count=0) -%}
+<a href="{{ url }}" class="{{ 'on' if (path == url or (url != '/' and path.startswith(url))) else '' }}">{{ icon(ic) }}<span>{{ title }}</span>{% if count %}<em class="count">{{ count }}</em>{% endif %}</a>
+{%- endmacro %}
+<div class="shell">
+  <aside class="side">
+    <a class="logo" href="/"><span class="logo-mark">{{ icon('tooth', 24) }}</span><span><b>{{ clinic }}</b><span>Bonus · loyalty</span></span></a>
+    <div class="nav-label">Ресепшен</div>
+    <nav class="nav">
+      {{ nav('/', 'home', 'Главная') }}
+      {{ nav('/patients', 'users', 'Пациенты') }}
+      {{ nav('/operations', 'list', 'Операции') }}
+      {{ nav('/appointments', 'calendar', 'Заявки на запись', new_appts) }}
+    </nav>
+    {% if staff.role == 'owner' %}
+    <div class="nav-label">Управление</div>
+    <nav class="nav">
+      {{ nav('/reports', 'chart', 'Отчёты') }}
+      {{ nav('/services', 'tag', 'Прайс бонусов') }}
+      {{ nav('/promotions', 'fire', 'Акции') }}
+      {{ nav('/broadcast', 'megaphone', 'Рассылка') }}
+      {{ nav('/settings', 'sliders', 'Настройки') }}
+      {{ nav('/import', 'upload', 'Импорт базы') }}
+      {{ nav('/staff', 'shield', 'Сотрудники') }}
+    </nav>
+    {% endif %}
+    <div class="me"><span class="avatar">{{ staff.name[:1] }}</span><span><b>{{ staff.name }}</b><span>{{ 'владелец' if staff.role == 'owner' else 'администратор' }}</span></span>
+      <a href="/logout" title="Выйти">{{ icon('logout') }}</a></div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      {% if path != '/' %}<form class="search-pill" action="/patients" method="get">{{ icon('search', 18) }}<input name="q" value="{{ q or '' }}" placeholder="QR, код, телефон или фамилия пациента" autocomplete="off"></form>{% endif %}
+      <span class="today">{{ icon('calendar', 16) }} {{ now|ru_date }}</span>
+    </div>
+    <div class="content">
+      {% for kind, text in messages %}<div class="flash {{ kind }}">{{ icon('check' if kind == 'ok' else 'x', 18) }}{{ text }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% else %}
+{% block bare %}{% endblock %}
+{% endif %}
+{% block scripts %}{% endblock %}
+</body></html>

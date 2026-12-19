@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% block title %}{{ p.full_name }}{% endblock %}{% block content %}
+<a class="back" href="/patients">{{ icon('arrow-left', 16) }} к списку пациентов</a>
+{% set goal = cfg.level_silver_from if p.level == 'bronze' else cfg.level_gold_from %}
+{% set pct = 100 if not next_level else [100, (earned * 100 // (goal or 1))]|min %}
+<div class="grid-3">
+ <div>
+  <div class="loyal {{ p.level }}">
+    <div class="lt"><span class="brand">{{ icon('tooth', 18) }} {{ clinic }}</span><span class="lvl">{{ LEVEL_NAMES[p.level] }}{% if p.level_override %} ✦{% endif %}</span></div>
+    <div class="bal">{{ bal|num }}<small>бонусов</small></div>
+    <div class="progress">
+      <div class="bar"><i style="width:{{ pct }}%"></i></div>
+      <div class="pl"><span>{{ earned|num }} за 12 мес.</span><span>{% if next_level %}до {{ LEVEL_NAMES[next_level[0]] }} — {{ next_level[1]|num }}{% else %}максимальный уровень ✦{% endif %}</span></div>
+    </div>
+    <div class="who"><div><b>{{ p.full_name }}</b><span>{{ p.phone }}</span></div><span class="code">{{ p.referral_code or '—' }}</span></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    {% if not p.telegram_id %}<div class="flash error" style="margin-bottom:12px">{{ icon('x',18) }} Не зарегистрирован в боте</div>{% elif p.bot_blocked %}<div class="flash error" style="margin-bottom:12px">{{ icon('x',18) }} Пациент заблокировал бота</div>{% endif %}
+    <div class="facts">
+      <div class="fact"><span>День рождения</span><b>{{ p.birth_date|d }}</b></div>
+      <div class="fact"><span>Последний визит</span><b>{{ p.last_visit_at|d }}</b></div>
+      <div class="fact"><span>Источник</span><b>{{ p.source or '—' }}</b></div>
+      <div class="fact"><span>Пригласил друзей</span><b>{{ invited_count }}</b></div>
+      <div class="fact" style="grid-column:1/-1"><span>Кто пригласил</span><b>{% if inviter %}<a href="/patients/{{ inviter.id }}">{{ inviter.full_name }}</a> · <span class="chip {{ 'plus' if referral.status=='rewarded' else 'amber' }}">{{ {'registered':'ждёт первого лечения','rewarded':'бонусы начислены','rejected':'отклонено'}[referral.status] }}</span>{% else %}—{% endif %}</b></div>
+    </div>
+    {% if privileges or p.level == 'gold' %}<h2 style="margin-top:20px">{{ icon('star', 18) }} Привилегии {{ LEVEL_NAMES[p.level] }} в этом году</h2>{% endif %}
+    {% for key, title, used in privileges %}<form method="post" action="/patients/{{ p.id }}/privilege" class="perk">
+      <span class="badge-ic {{ '' if not used else 'green' }}">{{ icon('check' if used else 'gift', 16) }}</span><span style="flex:1;font-size:14px">{{ title }}</span>
+      {% if used %}<span class="chip plus">использована</span>{% else %}<input type="hidden" name="privilege" value="{{ key }}"><button class="small secondary">Отметить</button>{% endif %}</form>{% endfor %}
+    {% if p.level == 'gold' %}<div class="perk"><span class="badge-ic amber">{{ icon('star', 16) }}</span><span style="font-size:14px">Приоритетная запись</span></div>{% endif %}
+    {% if p.comment %}<p class="small" style="margin-top:16px;padding:12px;border-radius:12px;background:var(--amber-soft)">📝 {{ p.comment }}</p>{% endif %}
+  </div>
+ </div>
+
+ <div class="card">
+  <h2><span class="badge-ic green">{{ icon('plus', 18) }}</span>Начислить за визит</h2>
+  <form method="post" action="/patients/{{ p.id }}/visit" id="visit">
+   <div class="svc-list">
+   {% for s in services %}<div class="svc"><span class="nm">{{ s.name }}</span><span class="pts">+{{ s.bonus|num }}</span>
+     <span class="stepper"><button type="button" data-step="-1">{{ icon('minus', 16) }}</button><input name="qty_{{ s.id }}" type="number" min="0" max="50" value="0" data-bonus="{{ s.bonus }}"><button type="button" data-step="1">{{ icon('plus', 16) }}</button></span></div>{% endfor %}
+   </div>
+   <div class="row"><div><label>Сумма чека, ₸</label><input name="check_amount" type="number" min="1" required placeholder="0"></div>
+   <div><label>Из них бонусами</label><input name="paid_with_bonus" type="number" min="0" value="0"></div></div>
+   <div class="row"><div><label>Врач</label><input name="doctor" placeholder="необязательно"></div>
+   <div><label>Следующий этап</label><input name="next_stage_date" type="date"></div></div>
+   <div class="preview"><span>Пациент получит{% if p.level != 'bronze' %}<br><small class="muted">с множителем {{ LEVEL_NAMES[p.level] }}</small>{% endif %}</span><b id="preview">+0</b></div>
+   <button class="block">{{ icon('check', 18) }} Сохранить визит</button>
+  </form>
+ </div>
+
+ <div class="card">
+  <h2><span class="badge-ic coral">{{ icon('wallet', 18) }}</span>Оплатить бонусами</h2>
+  {% if p.telegram_id %}
+  <form method="post" action="/patients/{{ p.id }}/spend">
+   <label>Сумма чека, ₸</label><input name="check_amount" id="sp_check" type="number" min="1" required placeholder="0">
+   <div class="spend-max"><span class="badge-ic amber">{{ icon('wallet', 16) }}</span><span>Можно списать до<br><b id="sp_max">—</b></span></div>
+   <label>Списать бонусов</label><input name="amount" id="sp_amount" type="number" min="1" required>
+   <p class="small muted">{{ max_pct }}% от чека, но не больше баланса. Пациент подтвердит в Telegram.</p>
+   <button class="block coral">{{ icon('send', 18) }} Отправить на подтверждение</button>
+  </form>{% else %}<div class="empty"><span class="badge-ic coral">{{ icon('x', 24) }}</span>Пациент не в боте — подтвердить списание некому.</div>{% endif %}
+  <details><summary>Ручное начисление</summary>
+  <form method="post" action="/patients/{{ p.id }}/manual"><div class="row"><div><label>Бонусов</label><input name="amount" type="number" min="1" required></div></div>
+  <label>Причина (обязательно)</label><input name="comment" required placeholder="компенсация, подарок…"><p><button class="secondary small">Начислить</button></p>
+  {% if staff.role != 'owner' %}<p class="small muted">Администратор — до {{ cfg.admin_manual_limit|num }} за раз.</p>{% endif %}</form></details>
+  {% if not referral and not p.is_existing and not p.last_visit_at %}<details><summary>Код пригласившего друга</summary>
+  <form method="post" action="/patients/{{ p.id }}/referral" class="row"><div><input name="code" placeholder="ALMAS123" required></div><div style="flex:0"><button class="secondary small">Сохранить</button></div></form></details>{% endif %}
+  <details><summary>Комментарий{% if staff.role=='owner' %} и уровень{% endif %}</summary>
+  <form method="post" action="/patients/{{ p.id }}/edit"><label>Комментарий</label><textarea name="comment">{{ p.comment }}</textarea>
+  {% if staff.role == 'owner' %}<label>Уровень вручную</label><select name="level_override"><option value="">по правилам программы</option>{% for k,v in LEVEL_NAMES.items() %}<option value="{{ k }}" {% if p.level_override==k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+  <label style="font-weight:500"><input type="checkbox" name="is_existing" value="1" {% if p.is_existing %}checked{% endif %}>был пациентом до программы (не может быть «приглашённым другом»)</label>{% endif %}
+  <p><button class="secondary small">Сохранить</button></p></form></details>
+ </div>
+</div>
+
+<div class="card">
+<h2><span class="badge-ic">{{ icon('list', 18) }}</span>История операций</h2>
+{% if ops %}<table><tr><th>Дата</th><th>Операция</th><th class="num">Бонусы</th><th class="num">Чек</th><th>Сотрудник</th><th>Остаток / сгорает</th><th></th></tr>
+{% for t in ops %}<tr {% if t.cancelled %}style="opacity:.45"{% endif %}>
+<td class="small muted">{{ t.created_at|dt }}</td>
+<td><b style="font-weight:600">{{ KIND_TITLES.get(t.kind, t.kind) }}</b>{% if t.cancelled %} <span class="chip">отменена</span>{% endif %}<br><small class="muted">{{ t.comment }}</small></td>
+<td class="num"><span class="chip {{ 'plus' if t.amount > 0 else 'minus' }}">{{ '+' if t.amount > 0 else '−' }}{{ (t.amount if t.amount > 0 else -t.amount)|num }}</span></td>
+<td class="num muted">{{ (t.check_amount|num ~ ' ₸') if t.check_amount else '' }}</td>
+<td class="small">{{ staff_names.get(t.staff_id, '') }}</td>
+<td class="small muted">{% if t.remaining %}{{ t.remaining|num }} · до {{ t.expires_at|d }}{% endif %}</td>
+<td class="num">{% if not t.cancelled and t.kind not in ('storno','expire') %}<details><summary class="small">отменить</summary><form method="post" action="/transactions/{{ t.id }}/storno" style="margin-top:6px"><input name="reason" placeholder="причина" required><button class="small danger" style="margin-top:6px">Отменить</button></form></details>{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty"><span class="badge-ic">{{ icon('sparkle', 26) }}</span>Операций пока нет — начислите бонусы за первый визит.</div>{% endif %}</div>
+{% endblock %}
+{% block scripts %}<script>
+const bal = {{ bal }}, pct = {{ max_pct }}, mult = {{ {'bronze':100,'silver':cfg.level_silver_multiplier_pct,'gold':cfg.level_gold_multiplier_pct}[p.level] }}, earnOnBonus = {{ cfg.earn_on_bonus_part }};
+const v = document.getElementById('visit'), fmt = n => n.toLocaleString('ru-RU');
+function preview(){ let b=0; v.querySelectorAll('[data-bonus]').forEach(i=>{ const q=+i.value||0; b+=(+i.dataset.bonus)*q; i.closest('.svc').classList.toggle('on', q>0); });
+  b=Math.floor(b*mult/100); const c=+v.check_amount.value||0, pb=+v.paid_with_bonus.value||0;
+  if(pb && c && !earnOnBonus) b=Math.floor(b*(c-pb)/c);
+  document.getElementById('preview').textContent='+'+fmt(b); }
+v.addEventListener('input', preview);
+v.querySelectorAll('[data-step]').forEach(btn=>btn.addEventListener('click',()=>{ const i=btn.parentElement.querySelector('input');
+  i.value=Math.max(0,Math.min(50,(+i.value||0)+(+btn.dataset.step))); preview(); }));
+const ch=document.getElementById('sp_check');
+if(ch){ const upd=()=>{ const m=Math.min(bal, Math.floor((+ch.value||0)*pct/100));
+  document.getElementById('sp_max').textContent=fmt(m)+' бонусов'; const a=document.getElementById('sp_amount'); a.max=m; a.value=m||''; };
+  ch.addEventListener('input',upd); document.getElementById('sp_max').textContent='баланс '+fmt(bal); }
+</script>{% endblock %}
